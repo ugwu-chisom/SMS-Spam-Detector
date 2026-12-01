@@ -1,0 +1,6 @@
+streamlit
+joblib
+sickit-learn
+pandas
+numpy
+matplotlib.pyplot
