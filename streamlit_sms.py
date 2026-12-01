@@ -2,7 +2,7 @@ import streamlit as st
 import joblib
 import re
 import os
-from pathlib import path
+from pathlib import Path
 
 #Get the directory where this script is located
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
