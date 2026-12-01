@@ -4,7 +4,7 @@ import re
 import os
 
 #Get the directory where this script is located
-BASE_DIR = os.path.dirname(os.path.abspath(_file_))
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 #page comfiguration
 st.set_page_config(page_title="SMS Spam Detector",page_icon="📩", layout="centered")
