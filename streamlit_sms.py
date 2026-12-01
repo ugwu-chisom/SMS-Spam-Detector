@@ -14,7 +14,7 @@ st.set_page_config(page_title="SMS Spam Detector",page_icon="📩", layout="cent
 model_path = os.path.join(BASE_DIR, "sms_spam_model.pkl")
 vectorizer_path =os.path.join(BASE_DIR, "tfidf_vectorizer.pkl")
 model = joblib.load(model.path)
-vectorizer = joblib.load(vectorizer_path
+vectorizer = joblib.load(vectorizer_path)
         
         #Application title
 st.title("📩 SMS Spam Detection System")
