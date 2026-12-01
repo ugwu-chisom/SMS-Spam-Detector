@@ -1,14 +1,20 @@
 import streamlit as st
 import joblib
 import re
+import os
+
+#Get the directory where this script is located
+BASE_DIR = os.path.dirname(os.path.abspath(_file_))
 
 #page comfiguration
 st.set_page_config(page_title="SMS Spam Detector",page_icon="📩", layout="centered")
 
 # Load trained model and vectorizer
 
-model = joblib.load("sms_spam_model.pkl")
-model = joblib.load("tfidf_vectorizer.pkl")
+model_path = os.path.join(BASE_DIR, "sms_spam_model.pkl")
+vectorizer_path =os.path.join(BASE_DIR, "tfidf_vectorizer.pkl")
+model = joblib.load(model.path)
+vectorizer = joblib.load(vectorizer_path
         
         #Application title
 st.title("📩 SMS Spam Detection System")
