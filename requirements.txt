@@ -1,4 +1,6 @@
 streamlit
 joblib
 sickit-learn
-re
+pandas
+numpy
+matplotlib
