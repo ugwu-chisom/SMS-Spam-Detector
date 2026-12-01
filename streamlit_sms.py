@@ -3,7 +3,7 @@ import pickle
 import re
 
 #page comfiguration
-st.set_page_config(page_title="SMS Spam Detector", layout="cemtered")
+st.set_page_config(page_title="SMS Spam Detector",page_icon="📩",  layout="centered")
 
 # Load trained model and vectorizer
 with open("spam_model.pkl", "rb") as file:
