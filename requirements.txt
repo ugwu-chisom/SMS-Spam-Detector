@@ -1,7 +1,5 @@
 streamlit
 pickle
-re
-string
 pandas
 numpy
 scikit-learn
