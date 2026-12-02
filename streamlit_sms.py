@@ -1,48 +1,113 @@
+
+
 import streamlit as st
-import joblib
+import pickle
 import re
+import string
 
-#page comfiguration
-st.set_page_config(page_title="SMS Spam Detector",page_icon="📩", layout="centered")
+# Page configuration
+st.set_page_config(
+    page_title="SMS Spam Detector",
+    layout="wide"
+)
 
-# Load trained model and vectorizer
+# Load saved model
+@st.cache_resource
+def load_model():
+    with open("spam_model.pkl", "rb") as file:
+        model = pickle.load(file)
 
-model = joblib.load("sms_spam_model.pkl")
-model = joblib.load("tfidf_vectorizer.pkl")
-        
-        #Application title
-st.title("📩 SMS Spam Detection System")
-st.write("welcome! this ai-powered applicatin "
-                 "detects wether an SMS message is Spam or Ham"
-                 )
+    with open("tfidf_vectorizer.pkl", "rb") as file:
+        vectorizer = pickle.load(file)
+
+    return model, vectorizer
+
+
+model, vectorizer = load_model()
+
+# Clean message
+def clean_text(text):
+    text = text.lower()
+    text = text.translate(
+        str.maketrans("", "", string.punctuation)
+    )
+    text = re.sub(r"\s+", " ", text)
+    return text.strip()
+
+
+# Application title
+st.title("SMS Spam Detection System")
+
+st.write(
+    "This application uses Machine Learning "
+    "to identify spam and legitimate SMS messages."
+)
+
 st.divider()
-        
-        #User imput
-message = st.text_area("Enter your SMS message below:",
-                               placeholder="type your SMS message here..."
-                               )
-        
-       # prediction button
-if st.button ("check SMS", type ="primary"):
-    if message.strip()== "":
-        st.warning("please enter an SMS message.")
+
+# User input
+st.subheader("Enter your SMS message")
+
+message = st.text_area(
+    "Type or paste your SMS here:",
+    height=150,
+    placeholder="Enter your message..."
+)
+
+# Prediction button
+if st.button("Check Message", type="primary"):
+
+    if not message.strip():
+        st.warning("Please enter an SMS message.")
+
     else:
-             
-             #convert message into numerical features
-        message_vector= vectorizer.transform([message])
-             #make prediction
-        prediction=model.predict(message_vector)[0]
-        st.subheader(" prediction result")
-        if prediction=="Spam":
-           st.error("🚨 SPAM MESSAGE DETECTED")
+        cleaned_message = clean_text(message)
+
+        # Convert message into numerical features
+        message_vector = vectorizer.transform(
+            [cleaned_message]
+        )
+
+        # Predict message
+        prediction = model.predict(message_vector)[0]
+
+        # Get prediction probability
+        probabilities = model.predict_proba(message_vector)[0]
+
+        spam_probability = probabilities[
+            list(model.classes_).index(1)
+        ]
+
+        confidence = max(probabilities) * 100
+
+        st.divider()
+
+        if prediction == 1:
+            st.error("SPAM MESSAGE DETECTED!")
         else:
-            st.success("☑️ HAM:this is a legitimate message.")
-                 
-                 # Display confidence if supported
-        if hasattr(model, "predict_proba"):
-           probabilities= model.predict_proba(message_vector[0])
-           confidence = max(probabilities)*100
-           st.write(f"prediction confidence: {confidence:.2f}%")
-           st.divider
-           st.caption("developed as an AI & Machine Learning Capstone Project.")
-           st.capstone("SMS Spam Detection using Machine Learning and NLP.")
+            st.success("THIS IS NOT SPAM.")
+
+        st.metric(
+            "Prediction Confidence",
+            f"{confidence:.2f}%"
+        )
+
+        st.metric(
+            "Spam Probability",
+            f"{spam_probability * 100:.2f}%"
+        )
+
+        st.progress(float(spam_probability))
+
+        st.caption(
+            "The confidence score represents the model's "
+            "estimated probability for its predicted class."
+        )
+
+# Footer
+st.divider()
+
+st.caption(
+    "AI & Machine Learning Capstone Project | "
+    "SMS Spam Detection using NLP"
+)
